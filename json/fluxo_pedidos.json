@@ -1,0 +1,37 @@
+{
+  "Comment": "Fluxo de pedido automatizado com Lambda",
+  "StartAt": "ReceberPedido",
+  "States": {
+    "ReceberPedido": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:REGION:ACCOUNT_ID:function:receberpedido",
+      "Next": "ValidarPagamento"
+    },
+    "ValidarPagamento": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:REGION:ACCOUNT_ID:function:validarpagemento",
+      "Next": "PagamentoAprovado?"
+    },
+    "PagamentoAprovado?": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.status_pagamento",
+          "StringEquals": "Aprovado",
+          "Next": "EnviarConfirmacao"
+        }
+      ],
+      "Default": "PagamentoRecusado"
+    },
+    "EnviarConfirmacao": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:REGION:ACCOUNT_ID:function:enviarconfirmacao",
+      "End": true
+    },
+    "PagamentoRecusado": {
+      "Type": "Fail",
+      "Error": "PagamentoRecusado",
+      "Cause": "O pagamento não foi aprovado."
+    }
+  }
+}
